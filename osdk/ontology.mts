@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,295 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objRegulatoryRule = defineObject({
-  apiName: "RegulatoryRule",
-  displayName: "Industry Rule",
-  pluralDisplayName: "Industry Rules",
-  description: "A self-regulatory rule or code of conduct published by COPARMEX for employers and professional members in the ISIC 9411 sector.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc9411MexCoparmexSchemeEntry = defineObject({
+  apiName: "Assoc9411MexCoparmexSchemeEntry",
+  displayName: "ASSOC-9411-MEX-COPARMEX Scheme Entry",
+  pluralDisplayName: "ASSOC-9411-MEX-COPARMEX Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-9411-MEX-COPARMEX).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ruleId: str(),
-    ruleTitle: str(),
-    ruleCategory: str(),
-    effectiveDate: ts(),
-    revisionCount: int(),
-    isEnforceable: bool(),
-    obligationId: str(),
-    entryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objMemberOrganization = defineObject({
-  apiName: "MemberOrganization",
-  displayName: "Member Organization",
-  pluralDisplayName: "Member Organizations",
-  description: "An employer or professional organization that holds membership in COPARMEX.",
-  primaryKeyPropertyApiName: "memberId",
-  titlePropertyApiName: "memberId",
+export const objAssoc9411MexCoparmexConceptNode = defineObject({
+  apiName: "Assoc9411MexCoparmexConceptNode",
+  displayName: "ASSOC-9411-MEX-COPARMEX Concept Node",
+  pluralDisplayName: "ASSOC-9411-MEX-COPARMEX Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    memberId: str(),
-    organizationName: str(),
-    membershipTier: str(),
-    registrationDate: ts(),
-    annualDues: dbl(),
-    isActive: bool(),
-    enforcementId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceObligation = defineObject({
-  apiName: "ComplianceObligation",
-  displayName: "Compliance Obligation",
-  pluralDisplayName: "Compliance Obligations",
-  description: "A specific obligation imposed on a member organization to adhere to a regulatory rule.",
-  primaryKeyPropertyApiName: "obligationId",
-  titlePropertyApiName: "obligationId",
+export const objAssoc9411MexCoparmexCrosswalkEdge = defineObject({
+  apiName: "Assoc9411MexCoparmexCrosswalkEdge",
+  displayName: "ASSOC-9411-MEX-COPARMEX Crosswalk Edge",
+  pluralDisplayName: "ASSOC-9411-MEX-COPARMEX Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-9411-MEX-COPARMEX concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    obligationId: str(),
-    obligationDescription: str(),
-    deadline: ts(),
-    complianceStatus: str(),
-    penaltyAmount: dbl(),
-    isVerified: bool(),
-    memberId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An immutable audit record documenting a compliance event or rule change.",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
+export const objAssoc9411MexCoparmexReceipt = defineObject({
+  apiName: "Assoc9411MexCoparmexReceipt",
+  displayName: "ASSOC-9411-MEX-COPARMEX Yataverse Receipt",
+  pluralDisplayName: "ASSOC-9411-MEX-COPARMEX Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-9411-MEX-COPARMEX.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entryId: str(),
-    eventTimestamp: ts(),
-    eventType: str(),
-    actorId: str(),
-    hashSignature: str(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSectorClassification = defineObject({
-  apiName: "SectorClassification",
-  displayName: "Sector Classification",
-  pluralDisplayName: "Sector Classifications",
-  description: "An ISIC sector classification node used to categorize member organizations and rules.",
-  primaryKeyPropertyApiName: "classificationId",
-  titlePropertyApiName: "classificationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    classificationId: str(),
-    sectorName: str(),
-    parentCode: str(),
-    classificationLevel: int(),
-    isActive: bool(),
-    ruleId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEnforcementAction = defineObject({
-  apiName: "EnforcementAction",
-  displayName: "Enforcement Action",
-  pluralDisplayName: "Enforcement Actions",
-  description: "An enforcement measure taken by COPARMEX against a member for non-compliance.",
-  primaryKeyPropertyApiName: "enforcementId",
-  titlePropertyApiName: "enforcementId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    enforcementId: str(),
-    actionType: str(),
-    issuedDate: ts(),
-    severityLevel: int(),
-    isResolved: bool(),
-    resolutionDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkMemberOrganizationHasObligation = defineLink({
-  apiName: "memberOrganizationHasObligation",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objMemberOrganization,
+    object: objAssoc9411MexCoparmexSchemeEntry,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceObligation,
+    object: objAssoc9411MexCoparmexConceptNode,
     metadata: {
-      apiName: "memberOrganization",
-      displayName: "memberOrganization",
-      pluralDisplayName: "memberOrganization",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "memberId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkComplianceObligationReferencesRule = defineLink({
-  apiName: "complianceObligationReferencesRule",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objComplianceObligation,
+    object: objAssoc9411MexCoparmexConceptNode,
     metadata: {
-      apiName: "referencingObligations",
-      displayName: "referencingObligations",
-      pluralDisplayName: "referencingObligations",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryRule,
+    object: objAssoc9411MexCoparmexCrosswalkEdge,
     metadata: {
-      apiName: "referencedRule",
-      displayName: "referencedRule",
-      pluralDisplayName: "referencedRule",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "obligationId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkRegulatoryRuleClassifiedBySector = defineLink({
-  apiName: "regulatoryRuleClassifiedBySector",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objRegulatoryRule,
+    object: objAssoc9411MexCoparmexSchemeEntry,
     metadata: {
-      apiName: "classifiedRules",
-      displayName: "classifiedRules",
-      pluralDisplayName: "classifiedRules",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSectorClassification,
+    object: objAssoc9411MexCoparmexReceipt,
     metadata: {
-      apiName: "classification",
-      displayName: "classification",
-      pluralDisplayName: "classification",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "ruleId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkEnforcementActionTargetsMember = defineLink({
-  apiName: "enforcementActionTargetsMember",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc9411MexCoparmexToRepositoryAnchor",
   one: {
-    object: objEnforcementAction,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "enforcementActions",
-      displayName: "enforcementActions",
-      pluralDisplayName: "enforcementActions",
+      apiName: "assoc9411MexCoparmexGovernedRecords",
+      displayName: "assoc9411MexCoparmexGovernedRecords",
+      pluralDisplayName: "assoc9411MexCoparmexGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMemberOrganization,
+    object: objAssoc9411MexCoparmexSchemeEntry,
     metadata: {
-      apiName: "targetMember",
-      displayName: "targetMember",
-      pluralDisplayName: "targetMember",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "enforcementId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkAuditLedgerEntryRecordsEvent = defineLink({
-  apiName: "auditLedgerEntryRecordsEvent",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc9411MexCoparmexToCanonicalParent",
   one: {
-    object: objAuditLedgerEntry,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "recordedEntries",
-      displayName: "recordedEntries",
-      pluralDisplayName: "recordedEntries",
+      apiName: "assoc9411MexCoparmexSchemeItems",
+      displayName: "assoc9411MexCoparmexSchemeItems",
+      pluralDisplayName: "assoc9411MexCoparmexSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryRule,
+    object: objAssoc9411MexCoparmexSchemeEntry,
     metadata: {
-      apiName: "recordedRule",
-      displayName: "recordedRule",
-      pluralDisplayName: "recordedRule",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entryId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterNewRule = defineCreateObjectAction({
-  objectType: objRegulatoryRule,
-  apiName: "register-new-rule",
-  displayName: "Register New Rule",
-  description: "Registers a new self-regulatory rule in the COPARMEX catalog with initial metadata and effective date.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc9411MexCoparmexSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-9411-MEX-COPARMEX scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    ruleId: reqStr(),
-    ruleTitle: reqStr(),
-    ruleCategory: reqStr(),
-    effectiveDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -326,17 +363,17 @@ export const actionRegisterNewRule = defineCreateObjectAction({
   },
 });
 
-export const actionEnrollMemberOrganization = defineCreateObjectAction({
-  objectType: objMemberOrganization,
-  apiName: "enroll-member-organization",
-  displayName: "Enroll Member Organization",
-  description: "Enrolls a new employer or professional organization as a COPARMEX member and assigns a membership tier.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc9411MexCoparmexConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-9411-MEX-COPARMEX concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    memberId: reqStr(),
-    organizationName: reqStr(),
-    membershipTier: reqStr(),
-    registrationDate: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -345,74 +382,17 @@ export const actionEnrollMemberOrganization = defineCreateObjectAction({
   },
 });
 
-export const actionAssignComplianceObligation = defineCreateObjectAction({
-  objectType: objComplianceObligation,
-  apiName: "assign-compliance-obligation",
-  displayName: "Assign Compliance Obligation",
-  description: "Creates a compliance obligation linking a member organization to a specific regulatory rule with a deadline.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc9411MexCoparmexCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-9411-MEX-COPARMEX.",
   status: "active",
   parameterConfiguration: {
-    obligationId: reqStr(),
-    obligationDescription: reqStr(),
-    deadline: reqTs(),
-    complianceStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordAuditEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "record-audit-entry",
-  displayName: "Record Audit Entry",
-  description: "Appends an immutable audit ledger entry documenting a compliance event or rule change.",
-  status: "active",
-  parameterConfiguration: {
-    entryId: reqStr(),
-    eventTimestamp: reqTs(),
-    eventType: reqStr(),
-    actorId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionIssueEnforcementAction = defineCreateObjectAction({
-  objectType: objEnforcementAction,
-  apiName: "issue-enforcement-action",
-  displayName: "Issue Enforcement Action",
-  description: "Issues an enforcement action against a member organization for non-compliance with a regulatory rule.",
-  status: "active",
-  parameterConfiguration: {
-    enforcementId: reqStr(),
-    actionType: reqStr(),
-    issuedDate: reqTs(),
-    severityLevel: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateSectorClassification = defineCreateObjectAction({
-  objectType: objSectorClassification,
-  apiName: "update-sector-classification",
-  displayName: "Update Sector Classification",
-  description: "Updates or deactivates an ISIC sector classification node in the catalog hierarchy.",
-  status: "active",
-  parameterConfiguration: {
-    classificationId: reqStr(),
-    sectorName: reqStr(),
-    parentCode: reqStr(),
-    classificationLevel: reqInt(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
